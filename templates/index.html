@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AQI Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+        .container { background: white; padding: 20px; border-radius: 10px; max-width: 700px; margin: auto; }
+        h1 { color: #333; }
+        input[type=number] { width: 80px; padding: 5px; margin-right: 10px; }
+        input[type=submit] { padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background: #4CAF50; color: white; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Air Quality Index (AQI) Calculator</h1>
+
+        <form method="POST">
+            <label>CO:</label><input type="number" step="any" name="CO" required>
+            <label>NO2:</label><input type="number" step="any" name="NO2" required><br><br>
+            <label>O3:</label><input type="number" step="any" name="O3" required>
+            <label>PM10:</label><input type="number" step="any" name="PM10" required><br><br>
+            <label>PM2.5:</label><input type="number" step="any" name="PM2.5" required>
+            <label>SO2:</label><input type="number" step="any" name="SO2" required><br><br>
+            <input type="submit" value="Calculate AQI">
+        </form>
+
+        {% if data %}
+            {% if data.error %}
+                <p class="error">{{ data.error }}</p>
+            {% else %}
+                <h2>Results</h2>
+                <p><strong>Dominant Pollutant:</strong> {{ data.dominant_pollutant }}</p>
+                <p><strong>Final AQI:</strong> {{ data.final_aqi_interpolation }} ({{ data.final_category }})</p>
+                <p><strong>Health Message:</strong> {{ data.health_message }}</p>
+                <p><strong>Improvement Tip:</strong> {{ data.improvement_tip }}</p>
+
+                <h3>Inputs</h3>
+                <table>
+                    <tr>
+                        <th>Pollutant</th>
+                        <th>Value</th>
+                    </tr>
+                    {% for key, value in data.inputs.items() %}
+                    <tr>
+                        <td>{{ key }}</td>
+                        <td>{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <h3>Interpolation Results</h3>
+                <table>
+                    <tr>
+                        <th>Pollutant</th>
+                        <th>AQI</th>
+                        <th>Category</th>
+                    </tr>
+                    {% for key, value in data.interpolation_results.items() %}
+                    <tr>
+                        <td>{{ key }}</td>
+                        <td>{{ value.AQI }}</td>
+                        <td>{{ value.Category }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <p><strong>ML Predicted AQI:</strong> {{ data.ml_predicted_aqi }}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
